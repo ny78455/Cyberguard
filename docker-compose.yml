@@ -1,7 +1,7 @@
 version: "3.9"
 
 services:
-  ford-rag-chat:
+  cyberguard-ai:
     build: .
     ports:
       - "8000:8000"
@@ -15,4 +15,4 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s   # BM25 index build needs time
+      start_period: 60s   # Allow time for BM25 index build on startup
