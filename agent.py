@@ -12,23 +12,41 @@ log = logging.getLogger(__name__)
 # --- Tool Implementations ---
 
 def search_service_centers(query: str) -> str:
-    """Searches the CSV database for service centers matching the query (e.g., location or specialty)."""
-    results = []
+    """Searches the CSV database for cybersecurity support centers matching the query."""
     csv_path = os.path.join(os.path.dirname(__file__), "mock_data.csv")
+    results = []
     try:
-        with open(csv_path, "r") as f:
+        # newline='' prevents csv module from mishandling \r\n line endings
+        with open(csv_path, "r", newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
+            # Strip any hidden whitespace/newlines from field names
+            reader.fieldnames = [h.strip() for h in reader.fieldnames]
             for row in reader:
-                if query.lower() in str(row).lower():
-                    results.append(row)
+                # Clean each value too
+                cleaned = {k.strip(): v.strip() for k, v in row.items()}
+                row_text = " ".join(cleaned.values()).lower()
+                if any(term in row_text for term in query.lower().split()):
+                    results.append(cleaned)
     except FileNotFoundError:
+        log.error("mock_data.csv not found at %s", csv_path)
         return "Service center database not found."
     except Exception as e:
+        log.error("Error reading mock_data.csv: %s", e)
         return f"Error reading service center database: {e}"
 
     if not results:
-        return "No matching service centers found."
-    return json.dumps(results)
+        return f"No cybersecurity support centers found matching '{query}'."
+
+    # Format as readable text for the LLM
+    lines = [f"Found {len(results)} matching cybersecurity support center(s):\n"]
+    for r in results:
+        lines.append(
+            f"• [{r.get('Center ID','')}] {r.get('Name','')}\n"
+            f"  Location : {r.get('Location','')}\n"
+            f"  Contact  : {r.get('Contact Email','')}\n"
+            f"  Services : {r.get('Specialties','')}\n"
+        )
+    return "\n".join(lines)
 
 def save_user_preference(session_id: str, key: str, value: str) -> str:
     """Saves a user preference or fact to long-term memory."""

@@ -434,7 +434,7 @@ The status bar (bottom-left of sidebar) will show `Handbook indexed · 235 chunk
 
 To see the agent use **three tools in a single turn**, click the **★ Multi-tool demo** button in the sidebar or send:
 
-> *"I manage an NGO in New York and I am new to cybersecurity. Please remember my name is Alex and that I am a beginner NGO manager. What are the top phishing prevention steps from the handbook, and can you also find me a nearby cybersecurity support center?"*
+> *"My name is Alex and I manage a small NGO. Please save my name and that my security level is beginner. Then do two things: (1) Look up the top phishing prevention tips from the cybersecurity handbook. (2) Search the service center database for cybersecurity support centers located in New York and list them with contact details."*
 
 This triggers:
 
