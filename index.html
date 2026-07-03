@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CyberGuard AI — Cybersecurity Handbook Assistant</title>
+<meta name="description" content="AI-powered cybersecurity advisor for civil society organizations. Get guidance on account security, phishing defense, encryption, and organizational security planning." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:         #030508;
+    --surface:    #080d12;
+    --surface2:   #0d1520;
+    --surface3:   #101c2a;
+    --border:     #0f2236;
+    --border2:    #163350;
+    --green:      #00ff88;
+    --green-dim:  #00c066;
+    --green-glow: rgba(0,255,136,0.12);
+    --cyan:       #00d4ff;
+    --cyan-dim:   #0099bb;
+    --red:        #ff3c5a;
+    --amber:      #ffaa00;
+    --text:       #b8cfe0;
+    --text-bright:#e8f4ff;
+    --muted:      #3a5570;
+    --font-mono:  'Share Tech Mono', monospace;
+    --font-head:  'Rajdhani', sans-serif;
+    --font-body:  'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  /* ── Scanline overlay ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,136,0.015) 2px,
+      rgba(0,255,136,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    animation: scan-top 4s ease-in-out infinite;
+  }
+  @keyframes scan-top {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── Brand ── */
+  .brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .shield-icon {
+    width: 42px;
+    height: 48px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .shield-icon svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 8px var(--green));
+  }
+  .brand-text { flex: 1; }
+  .brand-title {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    line-height: 1;
+  }
+  .brand-title span { color: var(--green); }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .brand-version {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--green-dim);
+    letter-spacing: 1px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-version::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  /* ── Sidebar sections ── */
+  .sidebar-section {
+    padding: 14px 16px 6px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sidebar-section::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .quick-prompts {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px;
+  }
+  .quick-prompts::-webkit-scrollbar { width: 3px; }
+  .quick-prompts::-webkit-scrollbar-track { background: transparent; }
+  .quick-prompts::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .qprompt {
+    display: block;
+    width: 100%;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 3px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+    position: relative;
+  }
+  .qprompt:hover {
+    background: var(--surface2);
+    border-color: var(--green-dim);
+    color: var(--text-bright);
+    padding-left: 18px;
+  }
+  .qprompt:hover::before {
+    content: '›';
+    position: absolute;
+    left: 6px;
+    color: var(--green);
+    font-weight: bold;
+  }
+  .qprompt-icon {
+    font-size: 11px;
+    margin-right: 6px;
+    opacity: 0.7;
+  }
+
+  /* ── Sidebar footer ── */
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+  .status-dot.loading { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .status-dot.error   { background: var(--red); box-shadow: 0 0 6px var(--red); animation: none; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .threat-level {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .threat-level span { color: var(--amber); }
+
+  /* ── Main area ── */
+  .main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+
+  /* Grid background */
+  .main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(3,5,8,0.9);
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .topbar-title span { color: var(--green); }
+  .breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .breadcrumb span { color: var(--cyan-dim); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    border: 1px solid;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-green { border-color: var(--green-dim); color: var(--green); background: rgba(0,255,136,0.05); }
+  .badge-cyan  { border-color: var(--cyan-dim); color: var(--cyan); background: rgba(0,212,255,0.05); }
+
+  /* ── Messages ── */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    scroll-behavior: smooth;
+    position: relative;
+    z-index: 1;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 20px;
+    user-select: none;
+  }
+  .empty-shield {
+    width: 80px; height: 80px;
+    opacity: 0.15;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .empty-title {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .empty-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.6;
+    letter-spacing: 1px;
+    text-align: center;
+    max-width: 380px;
+    line-height: 1.8;
+  }
+  .empty-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 500px;
+    opacity: 0.4;
+  }
+  .empty-chip {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Messages ── */
+  .message {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 28px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .message.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .avatar.user-av {
+    background: var(--surface3);
+    border: 1px solid var(--cyan-dim);
+    color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0,212,255,0.15);
+  }
+  .avatar.bot-av {
+    background: var(--surface2);
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+
+  .bubble {
+    max-width: 70%;
+    position: relative;
+  }
+  .message.user .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-top-right-radius: 0;
+    border-radius: 6px 0 6px 6px;
+    padding: 12px 16px;
+    box-shadow: inset 0 0 30px rgba(0,212,255,0.03);
+  }
+  .message.bot .bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top-left-radius: 0;
+    border-radius: 0 6px 6px 6px;
+    padding: 14px 18px;
+    box-shadow: inset 0 0 30px rgba(0,255,136,0.03);
+  }
+  .message.bot .bubble::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green-dim), transparent);
+    opacity: 0.5;
+  }
+
+  .bubble-text {
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .bubble-text strong { color: var(--text-bright); font-weight: 600; }
+  .bubble-text code {
+    background: var(--surface3);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--green);
+    border: 1px solid var(--border2);
+  }
+  .message.user .bubble-text { color: var(--text-bright); }
+
+  /* ── Sources ── */
+  .sources {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .sources-title {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .source-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .source-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    cursor: default;
+    transition: all 0.15s;
+  }
+  .source-chip:hover { border-color: var(--green-dim); color: var(--green); }
+  .source-chip .chip-pg { color: var(--green-dim); margin-left: 5px; }
+  .search-meta { display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .meta-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    border: 1px solid;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .meta-tag.hybrid { border-color: rgba(0,255,136,0.3); color: var(--green-dim); }
+  .meta-tag.rerank  { border-color: rgba(0,212,255,0.3); color: var(--cyan-dim); }
+
+  /* ── Agent steps ── */
+  .agent-step {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-left: 2px solid var(--green-dim);
+    border-radius: 0 4px 4px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    position: relative;
+  }
+  .agent-step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--green), transparent);
+  }
+  .agent-step-title {
+    color: var(--green);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+  .agent-btn {
+    background: var(--surface);
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    padding: 6px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-right: 8px;
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+  .agent-btn:hover { background: var(--green); color: var(--bg); box-shadow: 0 0 12px var(--green-glow); }
+  .agent-btn.reject { border-color: var(--red); color: var(--red); }
+  .agent-btn.reject:hover { background: var(--red); color: white; box-shadow: 0 0 12px rgba(255,60,90,0.3); }
+
+  /* ── Typing indicator ── */
+  .typing {
+    display: flex;
+    gap: 5px;
+    padding: 4px 0 2px;
+    align-items: center;
+  }
+  .typing span {
+    width: 5px; height: 5px;
+    background: var(--green-dim);
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 60%, 100% { opacity: 0.2; transform: scale(1); }
+    30% { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* ── Input area ── */
+  .input-area {
+    padding: 16px 32px 20px;
+    border-top: 1px solid var(--border);
+    background: rgba(3,5,8,0.95);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .input-area::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green-dim), transparent);
+    opacity: 0.4;
+  }
+  .input-prefix {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green-dim);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .input-prefix span { color: var(--muted); }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 8px 8px 8px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-row:focus-within {
+    border-color: var(--green-dim);
+    box-shadow: 0 0 16px var(--green-glow);
+  }
+  #queryInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+    min-height: 24px;
+    max-height: 140px;
+    padding: 4px 0;
+    caret-color: var(--green);
+  }
+  #queryInput::placeholder { color: var(--muted); font-size: 12px; }
+  .send-btn {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--green-dim), var(--green));
+    border: none;
+    border-radius: 3px;
+    color: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 0 12px var(--green-glow);
+  }
+  .send-btn:hover:not(:disabled) { box-shadow: 0 0 20px rgba(0,255,136,0.3); transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+  .input-hint {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: 0.5px;
+  }
+  .input-hint kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text);
+  }
+
+  /* ── Demo prompt ── */
+  .qprompt-demo {
+    border: 1px solid rgba(0,212,255,0.3) !important;
+    background: rgba(0,212,255,0.05) !important;
+    color: var(--cyan) !important;
+    margin-bottom: 10px;
+  }
+  .qprompt-demo:hover {
+    background: rgba(0,212,255,0.12) !important;
+    border-color: var(--cyan) !important;
+    color: var(--text-bright) !important;
+    padding-left: 18px !important;
+  }
+
+  /* ── Citations ── */
+  .citations {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .citations-title {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .citations-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .citation-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .citation-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .citation-chip:hover { border-color: var(--green-dim); color: var(--green); }
+  .citation-chip .chip-page { color: var(--green-dim); }
+  .cite-meta {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    border: 1px solid rgba(0,255,136,0.25);
+    color: var(--green-dim);
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    margin-right: 6px;
+    background: rgba(0,255,136,0.04);
+  }
+
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .bubble { max-width: 92%; }
+    .messages { padding: 16px; }
+    .input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="shield-icon">
+          <svg viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 2L4 10V28C4 40 13 50 24 54C35 50 44 40 44 28V10L24 2Z"
+                  fill="rgba(0,255,136,0.08)" stroke="#00c066" stroke-width="1.5"/>
+            <path d="M24 8L10 14V28C10 37 16.5 45 24 48C31.5 45 38 37 38 28V14L24 8Z"
+                  fill="rgba(0,255,136,0.05)" stroke="rgba(0,255,136,0.4)" stroke-width="1"/>
+            <path d="M17 27l5 5 9-10" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Cyber<span>Guard</span></div>
+          <div class="brand-sub">AI Security Advisor</div>
+        </div>
+      </div>
+      <div class="brand-version">HANDBOOK EDITION v2.0 · HYBRID RAG</div>
+    </div>
+
+    <div class="sidebar-section">Quick Queries</div>
+    <div class="quick-prompts">
+      <!-- ★ Multi-tool demo: triggers save_user_preference + search_manual + search_service_centers -->
+      <button class="qprompt qprompt-demo" onclick="setQuery(this.dataset.q)"
+        data-q="I manage an NGO in New York and I am new to cybersecurity. Please remember my name is Alex and that I am a beginner NGO manager. What are the top phishing prevention steps from the handbook, and can you also find me a nearby cybersecurity support center?">
+        <span class="qprompt-icon">★</span>Multi-tool demo (3 tools)
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How do I create a strong password and use a password manager?">
+        <span class="qprompt-icon">🔐</span>Strong passwords & password managers
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How does two-factor authentication work and why is it important?">
+        <span class="qprompt-icon">🛡</span>Two-factor authentication setup
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How can I identify and defend against phishing attacks?">
+        <span class="qprompt-icon">🎣</span>Phishing identification & defense
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="What is end-to-end encryption and which apps should I use for secure communications?">
+        <span class="qprompt-icon">🔒</span>End-to-end encryption & secure apps
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How do I create an organizational cybersecurity security plan?">
+        <span class="qprompt-icon">📋</span>Organizational security plan
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How can I secure my organization's devices and keep software up to date?">
+        <span class="qprompt-icon">💻</span>Device hardening & updates
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="What should my incident response plan include when something goes wrong?">
+        <span class="qprompt-icon">🚨</span>Incident response planning
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How can I browse securely and when should I use a VPN?">
+        <span class="qprompt-icon">🌐</span>Secure browsing & VPN usage
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="What are the best practices for social media safety?">
+        <span class="qprompt-icon">📱</span>Social media safety
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How do I protect physical assets and office security for my organization?">
+        <span class="qprompt-icon">🏢</span>Physical security for organizations
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How can I store data securely using cloud storage and encryption?">
+        <span class="qprompt-icon">☁️</span>Secure cloud storage & data
+      </button>
+      <button class="qprompt" onclick="setQuery(this.dataset.q)" data-q="How do I build a culture of security within my organization?">
+        <span class="qprompt-icon">🏛</span>Building a security culture
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Initializing…</span>
+      </div>
+      <div class="threat-level">KNOWLEDGE BASE: <span id="docCount">—</span> CHUNKS INDEXED</div>
+    </div>
+  </aside>
+
+  <!-- Main Chat -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title"><span>■</span> CyberGuard AI</div>
+        <div class="breadcrumb">// <span>Cybersecurity Handbook</span> · Civil Society Organizations</div>
+      </div>
+      <div class="topbar-right">
+        <div class="badge badge-green" id="modelBadge">GEMINI FLASH</div>
+        <div class="badge badge-cyan">HYBRID RAG</div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <svg class="empty-shield" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 2L4 10V28C4 40 13 50 24 54C35 50 44 40 44 28V10L24 2Z"
+                fill="rgba(0,255,136,0.1)" stroke="#00ff88" stroke-width="1.5"/>
+          <path d="M17 27l5 5 9-10" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="empty-title">CyberGuard AI Ready</div>
+        <div class="empty-sub">Ask me anything about cybersecurity for civil society organizations — from password security and phishing defense to incident response and encryption.</div>
+        <div class="empty-chips">
+          <div class="empty-chip">Passwords</div>
+          <div class="empty-chip">2FA</div>
+          <div class="empty-chip">Phishing</div>
+          <div class="empty-chip">Encryption</div>
+          <div class="empty-chip">VPN</div>
+          <div class="empty-chip">Incident Response</div>
+          <div class="empty-chip">Device Security</div>
+          <div class="empty-chip">NGO Security</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-prefix">cyberguard@handbook:~$<span> _</span></div>
+      <div class="input-row">
+        <textarea
+          id="queryInput"
+          placeholder="Ask about cybersecurity best practices, threats, tools, or organizational security planning…"
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send (Ctrl+Enter)">
+          ➤
+        </button>
+      </div>
+      <div class="input-hint">
+        <span>Hybrid search: BM25 + Dense vectors + Reranker → Gemini Flash · 235 handbook chunks</span>
+        <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API_BASE = '';
+
+const messagesEl = document.getElementById('messages');
+const inputEl    = document.getElementById('queryInput');
+const sendBtn    = document.getElementById('sendBtn');
+const statusDot  = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const emptyState = document.getElementById('emptyState');
+const docCount   = document.getElementById('docCount');
+
+let isStreaming = false;
+
+// Auto-resize textarea
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+});
+
+inputEl.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+function setQuery(text) {
+  inputEl.value = text;
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  inputEl.focus();
+}
+
+function setStatus(state, text) {
+  statusDot.className = 'status-dot ' + state;
+  statusText.textContent = text;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function formatText(raw) {
+  return raw
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '\n');
+}
+
+function scrollBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function renderCitations(liveEl, sources) {
+  if (!sources || !sources.length) return;
+  const existing = liveEl.parentElement.querySelector('.citations');
+  if (existing) existing.remove();
+
+  const seen = new Set();
+  const chips = sources.map(s => {
+    const key = `${s.heading}|${s.page_start}`;
+    if (seen.has(key)) return '';
+    seen.add(key);
+    const label = (s.heading || s.subsection || s.section || 'Handbook').trim();
+    const pg = s.page_start ? `p.${s.page_start}` : '';
+    const display = label.length > 35 ? label.slice(0, 35) + '\u2026' : label;
+    return `<div class="citation-chip" title="${escHtml(label)}"><span>${escHtml(display)}</span>${pg ? `<span class="chip-page">${escHtml(pg)}</span>` : ''}</div>`;
+  }).filter(Boolean).join('');
+
+  if (!chips) return;
+  const citEl = document.createElement('div');
+  citEl.className = 'citations';
+  citEl.innerHTML = `<div class="citations-title"><span class="cite-meta">\u25c8 HYBRID SEARCH</span>Handbook Citations</div><div class="citation-chips">${chips}</div>`;
+  liveEl.parentElement.appendChild(citEl);
+  scrollBottom();
+}
+
+function addUserMessage(text) {
+  if (emptyState) emptyState.style.display = 'none';
+  const div = document.createElement('div');
+  div.className = 'message user';
+  div.innerHTML = `
+    <div class="avatar user-av">YOU</div>
+    <div class="bubble">
+      <div class="bubble-text">${escHtml(text)}</div>
+    </div>`;
+  messagesEl.appendChild(div);
+  scrollBottom();
+}
+
+function addBotMessage() {
+  const div = document.createElement('div');
+  div.className = 'message bot';
+  div.innerHTML = `
+    <div class="avatar bot-av">AI</div>
+    <div class="bubble">
+      <div class="bubble-text" id="liveText">
+        <div class="typing"><span></span><span></span><span></span></div>
+      </div>
+    </div>`;
+  messagesEl.appendChild(div);
+  scrollBottom();
+  return div.querySelector('#liveText');
+}
+
+function renderSources(liveEl, sources) {
+  if (!sources || !sources.length) return;
+  const existing = liveEl.parentElement.querySelector('.sources');
+  if (existing) existing.remove();
+
+  const seen = new Set();
+  const chips = sources.map(s => {
+    const key = `${s.section}|${s.heading}|${s.page_start}`;
+    if (seen.has(key)) return '';
+    seen.add(key);
+    const label = s.heading || s.subsection || s.section || 'Reference';
+    const pg    = s.page_start ? `p.${s.page_start}` : '';
+    return `<div class="source-chip" title="${escHtml(s.section)}">${escHtml(label.slice(0,32))}${label.length > 32 ? '…' : ''}<span class="chip-pg">${pg}</span></div>`;
+  }).join('');
+
+  const searchMeta = `
+    <div class="search-meta">
+      <span class="meta-tag hybrid">◈ HYBRID SEARCH</span>
+      <span class="meta-tag rerank">◆ RERANKED · TOP ${sources.length}</span>
+    </div>`;
+
+  const srcEl = document.createElement('div');
+  srcEl.className = 'sources';
+  srcEl.innerHTML = `
+    ${searchMeta}
+    <div class="sources-title">Handbook References</div>
+    <div class="source-chips">${chips}</div>`;
+  liveEl.parentElement.appendChild(srcEl);
+}
+
+let currentSessionId = "user_" + Math.random().toString(36).substr(2, 9);
+let currentLiveEl = null;
+
+async function sendMessage() {
+  const query = inputEl.value.trim();
+  if (!query || isStreaming) return;
+
+  isStreaming = true;
+  sendBtn.disabled = true;
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  setStatus('loading', 'Agent reasoning…');
+
+  addUserMessage(query);
+  currentLiveEl = addBotMessage();
+
+  try {
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, session_id: currentSessionId }),
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    await processStream(response, currentLiveEl);
+
+  } catch (err) {
+    currentLiveEl.innerHTML += `<div style="color:var(--red); margin-top:10px; font-family:var(--font-mono); font-size:11px;">⚠ ERROR: ${escHtml(err.message)}</div>`;
+    setStatus('error', 'Connection error');
+    console.error(err);
+  } finally {
+    isStreaming = false;
+    sendBtn.disabled = false;
+    scrollBottom();
+  }
+}
+
+async function processStream(response, liveEl) {
+  const reader  = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer    = '';
+  let streamDone = false;
+
+  while (!streamDone) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue;
+      const data = line.slice(6);
+
+      if (data === '[DONE]') {
+        setStatus('', 'Ready');
+        const typing = liveEl.querySelector('.typing');
+        if (typing) typing.remove();
+        streamDone = true;
+        break;
+      }
+
+      if (data.startsWith('[TEXT]')) {
+        const token = data.slice(6).replace(/\\n/g, '\n');
+        let textSpan = liveEl.querySelector('.main-text');
+        if (!textSpan) {
+          const typing = liveEl.querySelector('.typing');
+          if (typing) typing.remove();
+          textSpan = document.createElement('div');
+          textSpan.className = 'main-text';
+          liveEl.appendChild(textSpan);
+        }
+        textSpan.innerHTML += formatText(escHtml(token));
+
+      } else if (data.startsWith('[REASONING]')) {
+        const token = data.slice(11).replace(/\\n/g, '\n');
+        const step = document.createElement('div');
+        step.className = 'agent-step';
+        step.innerHTML = `<div class="agent-step-title">⟩ Agent Action</div>${escHtml(token)}`;
+        liveEl.appendChild(step);
+        const typing = liveEl.querySelector('.typing');
+        if (typing) liveEl.appendChild(typing);
+
+      } else if (data.startsWith('[RESULT]')) {
+        const token = data.slice(8).replace(/\\n/g, '\n');
+        const step = document.createElement('div');
+        step.className = 'agent-step';
+        step.innerHTML = `<div class="agent-step-title">⟩ Tool Result</div><pre style="white-space:pre-wrap;font-size:10px;overflow-x:auto;margin-top:4px;color:var(--green-dim);">${escHtml(token)}</pre>`;
+        liveEl.appendChild(step);
+        const typing = liveEl.querySelector('.typing');
+        if (typing) liveEl.appendChild(typing);
+
+      } else if (data.startsWith('[APPROVAL_NEEDED]')) {
+        let payload;
+        try { payload = JSON.parse(data.slice(17)); } catch { continue; }
+        const step = document.createElement('div');
+        step.className = 'agent-step';
+        step.style.borderLeftColor = 'var(--red)';
+        step.dataset.toolName = payload.tool_name;
+        step.dataset.toolArgs = JSON.stringify(payload.args);
+        step.innerHTML = `
+          <div class="agent-step-title" style="color:var(--red)">⚠ Human Approval Required</div>
+          <div style="margin-bottom:8px;color:var(--text)">Tool: <code>${escHtml(payload.tool_name)}</code></div>
+          <pre style="font-size:10px;background:var(--bg);padding:8px;border-radius:3px;border:1px solid var(--border);color:var(--green-dim);">${escHtml(JSON.stringify(payload.args, null, 2))}</pre>
+          <button class="agent-btn approve-btn">✓ Approve</button>
+          <button class="agent-btn reject-btn reject">✗ Reject</button>
+        `;
+        step.querySelector('.approve-btn').addEventListener('click', () => approveAction(step, true));
+        step.querySelector('.reject-btn').addEventListener('click', () => approveAction(step, false));
+        liveEl.appendChild(step);
+        const typing = liveEl.querySelector('.typing');
+        if (typing) typing.remove();
+        setStatus('error', 'Awaiting approval');
+
+      } else if (data.startsWith('[SOURCES]')) {
+        let sources;
+        try { sources = JSON.parse(data.slice(9)); } catch { continue; }
+        renderCitations(liveEl, sources);
+
+      } else if (data.startsWith('[ERROR]')) {
+        const token = data.slice(7);
+        liveEl.innerHTML += `<div style="color:var(--red);font-family:var(--font-mono);font-size:11px;">⚠ ${escHtml(token)}</div>`;
+      }
+      scrollBottom();
+    }
+  }
+}
+
+async function approveAction(stepEl, approved) {
+  const toolName = stepEl.dataset.toolName;
+  const args = JSON.parse(stepEl.dataset.toolArgs);
+
+  const btns = stepEl.querySelectorAll('button');
+  btns.forEach(b => b.style.display = 'none');
+  stepEl.innerHTML += `<div style="margin-top:8px;font-family:var(--font-mono);font-size:10px;font-weight:bold;color:${approved ? 'var(--green)' : 'var(--red)'};">${approved ? '✓ APPROVED' : '✗ REJECTED'}</div>`;
+
+  isStreaming = true;
+  sendBtn.disabled = true;
+  setStatus('loading', 'Executing…');
+  currentLiveEl.innerHTML += `<div class="typing"><span></span><span></span><span></span></div>`;
+
+  try {
+    const response = await fetch('/approve_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: currentSessionId, tool_name: toolName, args, approved }),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    await processStream(response, currentLiveEl);
+  } catch (err) {
+    currentLiveEl.innerHTML += `<div style="color:var(--red);font-family:var(--font-mono);font-size:11px;">⚠ ${escHtml(err.message)}</div>`;
+    setStatus('error', 'Error');
+  } finally {
+    isStreaming = false;
+    sendBtn.disabled = false;
+    scrollBottom();
+  }
+}
+
+// Health check on load
+(async () => {
+  try {
+    const r = await fetch('/health');
+    const d = await r.json();
+    if (d.bm25_loaded) {
+      const count = d.bm25_docs.toLocaleString();
+      setStatus('', `Handbook indexed · ${count} chunks`);
+      if (docCount) docCount.textContent = count;
+    } else {
+      setStatus('loading', 'Building index…');
+      if (docCount) docCount.textContent = 'LOADING';
+    }
+  } catch {
+    setStatus('error', 'Backend unreachable');
+    if (docCount) docCount.textContent = 'ERR';
+  }
+})();
+</script>
+</body>
+</html>

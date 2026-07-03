@@ -1,0 +1,26 @@
+# Virtual Environments
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Jupyter Notebook Cache
+.ipynb_checkpoints/
+
+# Application Data & Logs
+chat_logs.jsonl
+chunks.jsonl
+embedded_chunks.jsonl
+
+# Large documents (e.g. Workshop Manual PDF)
+*.pdf
+
+# IDEs & System Files
+.vscode/
+.idea/
+.DS_Store
